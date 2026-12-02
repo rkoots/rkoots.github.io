@@ -994,9 +994,115 @@
                 padding: 14px;
             }
         }
+
+        /* Security Overlay */
+        .security-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #1a1a1a;
+            color: #666;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            z-index: 9999;
+            transition: opacity 0.3s ease, background-color 0.3s ease;
+        }
+        .security-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .tap-zone {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0.3;
+        }
+        .tap-zone:hover {
+            background: rgba(255, 255, 255, 0.2);
+            opacity: 0.6;
+        }
+        .tap-zone.tapped {
+            background: rgba(76, 175, 80, 0.5);
+            border-color: #4CAF50;
+            opacity: 1;
+            transform: scale(1.1);
+        }
+        .tap-zone.top-right {
+            top: 20px;
+            right: 20px;
+        }
+        .tap-zone.top-left {
+            top: 20px;
+            left: 20px;
+        }
+        .lock-icon {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 48px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0.7;
+        }
+        .lock-icon:hover {
+            transform: translateX(-50%) scale(1.1);
+            opacity: 1;
+        }
+        .lock-icon.tapped {
+            color: #4CAF50;
+            transform: translateX(-50%) scale(1.2);
+        }
+        .security-content {
+            text-align: center;
+            z-index: 10;
+        }
+        .dashboard-content {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .dashboard-content.visible {
+            opacity: 1;
+        }
     </style>
 </head>
 <body>
+    <!-- Security Overlay -->
+    <div class="security-overlay" id="securityOverlay">
+        <!-- Tap Zones -->
+        <div class="tap-zone top-right" id="tapZone1">
+            <span style="color: white; font-size: 24px;">🔒</span>
+        </div>
+        <div class="tap-zone top-left" id="tapZone2">
+            <span style="color: white; font-size: 24px;">🔒</span>
+        </div>
+
+        <!-- Lock Icon -->
+        <div class="lock-icon" id="lockIcon">
+            🔒
+        </div>
+
+        <!-- Security Content -->
+        <div class="security-content">
+            <p>🔒 Secure Dashboard</p>
+            <p style="font-size: 14px; margin-top: 10px;">But nothing to hide here</p>
+        </div>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div class="dashboard-content" id="dashboardContent">
     <!-- Top Header -->
     <header class="topbar">
         <div class="topbar-inner">
@@ -4479,12 +4585,124 @@
         }
 
         // =========================================================================
-        // 13. INITIALIZATION
+        // 13. SECURITY SYSTEM - KEYBOARD AND TOUCH PATTERN
+        // =========================================================================
+        let keySequence = '';
+        let tapSequence = [];
+        const securityKey = '*/';
+
+        document.addEventListener('keydown', function(event) {
+            if (event.target.tagName !== 'INPUT' && event.target.tagName !== 'TEXTAREA') {
+                keySequence += event.key;
+                if (keySequence.length > 2) {
+                    keySequence = keySequence.slice(-2);
+                }
+                if (keySequence === securityKey) {
+                    unlockDashboard();
+                    keySequence = '';
+                }
+            }
+        });
+
+        function initializeTouchSecurity() {
+            const tapZone1 = document.getElementById('tapZone1');
+            const tapZone2 = document.getElementById('tapZone2');
+            const lockIcon = document.getElementById('lockIcon');
+            const tapElements = [tapZone1, tapZone2, lockIcon];
+
+            tapElements.forEach(element => {
+                element.addEventListener('click', handleTap);
+                element.addEventListener('touchstart', handleTap);
+            });
+
+            let tapTimeout;
+            function resetTapSequence() {
+                tapSequence = [];
+                updateTapVisuals();
+                clearTimeout(tapTimeout);
+            }
+
+            function handleTap(event) {
+                event.preventDefault();
+                const tappedElement = event.currentTarget;
+                let tapValue;
+
+                if (tappedElement === tapZone1) {
+                    tapValue = 0; // right
+                } else if (tappedElement === tapZone2) {
+                    tapValue = 1; // left
+                } else if (tappedElement === lockIcon) {
+                    tapValue = 2; // lock
+                } else {
+                    return;
+                }
+
+                tapSequence.push(tapValue);
+                event.currentTarget.classList.add('tapped');
+                setTimeout(() => {
+                    event.currentTarget.classList.remove('tapped');
+                }, 500);
+
+                clearTimeout(tapTimeout);
+
+                if (tapSequence.length === 4) {
+                    if (JSON.stringify(tapSequence) === JSON.stringify([0, 0, 1, 2])) {
+                        unlockDashboard();
+                        resetTapSequence();
+                    } else {
+                        showTapError();
+                        setTimeout(resetTapSequence, 1000);
+                    }
+                } else {
+                    tapTimeout = setTimeout(resetTapSequence, 5000);
+                }
+
+                updateTapVisuals();
+            }
+
+            function updateTapVisuals() {
+                tapElements.forEach((element, index) => {
+                    let shouldHighlight = false;
+                    if (index === 0 && tapSequence.includes(0)) shouldHighlight = true;
+                    if (index === 1 && tapSequence.includes(1)) shouldHighlight = true;
+                    if (index === 2 && tapSequence.includes(2)) shouldHighlight = true;
+
+                    if (shouldHighlight) {
+                        element.style.opacity = '1';
+                        element.style.borderColor = '#4CAF50';
+                    } else {
+                        element.style.opacity = '0.3';
+                        element.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+                    }
+                });
+            }
+
+            function showTapError() {
+                const overlay = document.getElementById('securityOverlay');
+                overlay.style.backgroundColor = '#8B0000';
+                setTimeout(() => {
+                    overlay.style.backgroundColor = '#1a1a1a';
+                }, 500);
+            }
+        }
+
+        function unlockDashboard() {
+            const overlay = document.getElementById('securityOverlay');
+            const content = document.getElementById('dashboardContent');
+            overlay.classList.add('hidden');
+            content.classList.add('visible');
+            console.log('Dashboard unlocked');
+        }
+
+        // =========================================================================
+        // 14. INITIALIZATION
         // =========================================================================
         document.addEventListener('DOMContentLoaded', () => {
             setupDashboardInteractions();
             subscribeFirebasePortfolio();
+            initializeTouchSecurity();
         });
     </script>
+    </div>
 </body>
 </html>
