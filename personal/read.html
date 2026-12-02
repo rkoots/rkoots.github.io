@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Family Wealth Analytics &amp; Portfolio Manager</title>
+    <title>Mock Wealth Analytics &amp; Portfolio Manager</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -1107,12 +1107,12 @@
     <header class="topbar">
         <div class="topbar-inner">
             <div class="brand">
-                <div class="brand-mark">FW</div>
+                <div class="brand-mark">MW</div>
                 <div>
-                    <h1 class="brand-title">Family Wealth Analytics</h1>
+                    <h1 class="brand-title">Mock Wealth Analytics</h1>
                     <div class="brand-sub">
                         <span class="sync-dot" id="syncDot"></span>
-                        <span id="syncStatusText">Connecting to Firebase...</span>
+                        <span id="syncStatusText">Connecting to Mock Firebase...</span>
                         <span id="snapshotMeta"></span>
                     </div>
                 </div>
@@ -1152,12 +1152,12 @@
         <!-- ==================== ANALYTICS DASHBOARD VIEW ==================== -->
         <div id="analyticsView" class="view-panel">
 
-            <!-- 1. Top-level KPI Cards -->
+            <!-- 1. Top-level KPI Cards (Mock / Sample View) -->
             <section class="section-block" id="sec-kpis">
                 <div class="section-header">
                     <div>
-                        <h2 class="section-title">Executive Portfolio Summary</h2>
-                        <p class="section-subtitle" id="kpiSubtitle">Loading latest family snapshot...</p>
+                        <h2 class="section-title">Executive Portfolio Summary with Mock Data</h2>
+                        <p class="section-subtitle" id="kpiSubtitle">Loading latest mock snapshot...</p>
                     </div>
                     <div id="netWorthBreakdownBadge" class="kpi-share mono"></div>
                 </div>
@@ -1166,12 +1166,12 @@
                 </div>
             </section>
 
-            <!-- 2. Automatic Trend Insights -->
+            <!-- 2. Automatic Trend Insights (Mock) -->
             <section class="section-block" id="sec-insights">
                 <div class="section-header">
                     <div>
-                        <h2 class="section-title">Automatic Trend Insights</h2>
-                        <p class="section-subtitle">Data-backed observations computed directly from historical Firebase snapshots</p>
+                        <h2 class="section-title">Automatic Trend Insights (Mock)</h2>
+                        <p class="section-subtitle">Sample data-backed observations computed from mock historical records</p>
                     </div>
                 </div>
                 <div class="insights-grid" id="insightsGrid"></div>
@@ -1243,12 +1243,12 @@
                 </div>
             </section>
 
-            <!-- 4. Asset Allocation -->
+            <!-- 4. Asset Allocation (Mock) -->
             <section class="section-block defer-paint" id="sec-allocation">
                 <div class="section-header">
                     <div>
-                        <h2 class="section-title">Asset Allocation &amp; Family Distribution</h2>
-                        <p class="section-subtitle">Gross asset composition by category, family member, and institution</p>
+                        <h2 class="section-title">Asset Allocation &amp; Sample Distribution (Mock)</h2>
+                        <p class="section-subtitle">Mock gross asset composition by category, member, and institution</p>
                     </div>
                 </div>
                 <div class="grid-3">
@@ -2378,7 +2378,7 @@
             const prev = getBaselineSnapshot(latest);
 
             document.getElementById('kpiSubtitle').textContent =
-                `Latest snapshot: ${formatDisplayDate(latest.date)} · ${snapshots.length} unique daily dates (${appState.rawSnapshots.length} total records)`;
+                `Mock snapshot: ${formatDisplayDate(latest.date)} · ${snapshots.length} unique daily dates (${appState.rawSnapshots.length} total mock records)`;
 
             document.getElementById('netWorthBreakdownBadge').textContent =
                 `Gross Assets: ${formatIndianCompact(latest.grossAssets)} | Advances/Dues: ${formatIndianCompact(latest.lendingNegative)}`;
@@ -4200,7 +4200,7 @@
                 processPortfolioRecords(data);
 
                 dot.classList.add('live');
-                txt.textContent = 'Live Firebase Sync';
+                txt.textContent = 'Mock Data Sync';
                 const latest = appState.snapshots[appState.snapshots.length - 1];
                 if (latest) {
                     meta.textContent = `· As of ${formatDisplayDate(latest.date)}`;
